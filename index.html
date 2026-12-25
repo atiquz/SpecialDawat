@@ -20,6 +20,7 @@
 
 <style>
 /* ORIGINAL STYLES — UNCHANGED */
+
 body {
 margin:0;
 font-family:'Poppins',sans-serif;
@@ -181,7 +182,7 @@ color:#555;
 <h1 id="eventName"></h1>
 <p id="seasonText"></p>
 <p id="dateText"></p>
-<p><strong>📍 Venue:</strong> 
+<p><strong id="venueLabel"></strong>
 <a id="venueLink" target="_blank" style="color:white;text-decoration:underline;"></a>
 </p>
 </header>
@@ -192,33 +193,28 @@ color:#555;
 
 <div class="highlight" id="feeText"></div>
 
-<div class="countdown-box" id="countdown">
-Loading countdown...
-</div>
+<div class="countdown-box" id="countdown"></div>
 
 <div class="stats">
 <div class="stat">
-Members
+<span id="membersLabel"></span>
 <div id="totalMembers">0</div>
 </div>
 
 <div class="stat">
-Fee
+<span id="feeLabel"></span>
 <div id="feeStat"></div>
 </div>
 
 <div class="stat">
-Total
+<span id="totalLabel"></span>
 <div>₹<span id="totalAmount">0</span></div>
 </div>
 </div>
 
-<h3>Paid Members</h3>
+<h3 id="paidHeading"></h3>
 
-<ul id="memberList">
-<li>Md Atiquz Zaman</li>
-<li>Arshad Hussain</li>
-</ul>
+<ul id="memberList"></ul>
 
 <div class="upi-box">
 <p class="upi-id" id="upiID"></p>
@@ -234,114 +230,277 @@ Total
 
 <script>
 
-/* CONFIG */
+/* =====================================
+   CONFIGURATION
+   CONTROL YOUR ENTIRE PAGE FROM HERE
+===================================== */
 
 const CONFIG = {
 
-eventName:"Special DAWAT 2026",
-season:"Season 7",
+    /* EVENT DETAILS */
 
-dateText:"26 December 2026 (Saturday)",
-countdownDate:"December 26, 2026 16:00:00",
+    eventName: "Special Dawat",
+    season: "Season 7",
+    year: "2026",
 
-venue:"Bank of river Brahmaputra",
-mapsLink:"https://www.google.com/maps/place/26.1853994,90.6076284",
+    dateText: "26 December 2026 (Saturday)",
+    countdownDate: "December 26, 2026 16:00:00",
 
-fee:250,
+    venue: "Bank of river Brahmaputra",
+    mapsLink: "https://www.google.com/maps/place/26.1853994,90.6076284",
 
-upi:"mdatiquz@fam",
-upiName:"Special Dawat",
+    /* PAYMENT DETAILS */
 
-bannerImage:"https://rs-menus-api.roocdn.com/images/1c638d4c-3491-4ee4-8b46-0c25da172eeb/image.jpeg",
+    fee: 250,
+    currency: "INR",
+    currencySymbol: "₹",
 
-ogTitle:"Special Dawat – Pay and join the event",
-ogDescription:"Join us for Special Dawat on 26 December 2026 at the bank of river Brahmaputra."
+    upi: "mdatiquz@fam",
+    upiName: "Special Dawat",
+
+    /* IMAGES */
+
+    bannerImage: "https://rs-menus-api.roocdn.com/images/1c638d4c-3491-4ee4-8b46-0c25da172eeb/image.jpeg",
+
+    /* PAGE TEXT */
+
+    pageTitleSuffix: "Payment & Members",
+
+    venueLabel: "📍 Venue:",
+    dateLabel: "📅 Date:",
+
+    entryFeeLabel: "Entry Fee:",
+    entryFeeDescription: "per person",
+    paymentInstruction: "Pay online via UPI or pay at the venue.",
+
+    countdownLoading: "Loading countdown...",
+    countdownStarted: "🎉 Event Started!",
+    countdownEnding: "left to pay",
+
+    membersLabel: "Members",
+    feeLabel: "Fee",
+    totalLabel: "Total",
+
+    paidMembersHeading: "Paid Members",
+
+    upiInstruction: "Scan the QR code or pay",
+
+    /* UPI NOTE */
+
+    upiNote: null,
+
+    /* FOOTER */
+
+    footerPrefix: "©",
+    footerText: "Designed for ATI Developers",
+
+    /* SOCIAL SHARING */
+
+    ogTitle: null,
+    ogDescription: null,
+
+    /* MEMBER LIST */
+
+    members: [
+        "Md Atiquz Zaman",
+        "Arshad Hussain"
+    ]
 
 };
 
 
-/* APPLY VARIABLES */
+/* =====================================
+   DYNAMIC EVENT TEXT
+===================================== */
 
-document.title = CONFIG.eventName + " – Payment & Members";
+const FULL_EVENT_NAME =
+    `${CONFIG.eventName} ${CONFIG.year} ${CONFIG.season}`;
 
-document.getElementById("ogTitle").setAttribute("content",CONFIG.ogTitle);
-document.getElementById("ogDesc").setAttribute("content",CONFIG.ogDescription);
+const PAGE_TITLE =
+    `${FULL_EVENT_NAME} – ${CONFIG.pageTitleSuffix}`;
 
-document.getElementById("eventName").innerText = CONFIG.eventName;
-document.getElementById("seasonText").innerText = CONFIG.season;
+const UPI_NOTE =
+    CONFIG.upiNote || FULL_EVENT_NAME;
+
+
+/* =====================================
+   APPLY PAGE CONFIGURATION
+===================================== */
+
+document.title = PAGE_TITLE;
+
+document.getElementById("pageTitle").innerText = PAGE_TITLE;
+
+document.getElementById("ogTitle").content =
+    CONFIG.ogTitle || `${FULL_EVENT_NAME} – Pay and join the event`;
+
+document.getElementById("ogDesc").content =
+    CONFIG.ogDescription ||
+    `Join us for ${FULL_EVENT_NAME} on ${CONFIG.dateText} at ${CONFIG.venue}.`;
+
+
+/* EVENT HEADER */
+
+document.getElementById("eventName").innerText =
+    `${CONFIG.eventName} ${CONFIG.year}`;
+
+document.getElementById("seasonText").innerText =
+    CONFIG.season;
 
 document.getElementById("dateText").innerHTML =
-"<strong>📅 Date:</strong> " + CONFIG.dateText;
+    `<strong>${CONFIG.dateLabel}</strong> ${CONFIG.dateText}`;
 
-document.getElementById("venueLink").innerText = CONFIG.venue;
-document.getElementById("venueLink").href = CONFIG.mapsLink;
+document.getElementById("venueLabel").innerText =
+    CONFIG.venueLabel;
+
+document.getElementById("venueLink").innerText =
+    CONFIG.venue;
+
+document.getElementById("venueLink").href =
+    CONFIG.mapsLink;
+
+
+/* BANNER */
 
 document.getElementById("banner").style.background =
-"url('"+CONFIG.bannerImage+"') center/cover no-repeat";
+    `url('${CONFIG.bannerImage}') center/cover no-repeat`;
+
+
+/* ENTRY FEE */
 
 document.getElementById("feeText").innerHTML =
-"<strong>Entry Fee:</strong> ₹"+CONFIG.fee+" per person<br>Pay online via UPI or pay at the venue.";
+    `<strong>${CONFIG.entryFeeLabel}</strong> ${CONFIG.currencySymbol}${CONFIG.fee} ${CONFIG.entryFeeDescription}<br>${CONFIG.paymentInstruction}`;
 
-document.getElementById("feeStat").innerText="₹"+CONFIG.fee;
+document.getElementById("feeStat").innerText =
+    `${CONFIG.currencySymbol}${CONFIG.fee}`;
 
-document.getElementById("upiID").innerText = CONFIG.upi;
+
+/* STATISTICS LABELS */
+
+document.getElementById("membersLabel").innerText =
+    CONFIG.membersLabel;
+
+document.getElementById("feeLabel").innerText =
+    CONFIG.feeLabel;
+
+document.getElementById("totalLabel").innerText =
+    CONFIG.totalLabel;
+
+
+/* PAID MEMBERS HEADING */
+
+document.getElementById("paidHeading").innerText =
+    CONFIG.paidMembersHeading;
+
+
+/* =====================================
+   DYNAMIC UPI QR CODE
+===================================== */
+
+document.getElementById("upiID").innerText =
+    CONFIG.upi;
 
 document.getElementById("upiText").innerText =
-"Scan the QR code or pay ₹"+CONFIG.fee+" via UPI ID";
+    `${CONFIG.upiInstruction} ${CONFIG.currencySymbol}${CONFIG.fee} via UPI ID`;
 
 
-/* UPI QR CODE — UPDATED */
+/* CREATE UPI PAYMENT URI */
 
 const upiURL = new URL("upi://pay");
 
 upiURL.searchParams.set("pa", CONFIG.upi);
 upiURL.searchParams.set("pn", CONFIG.upiName);
-upiURL.searchParams.set("am", CONFIG.fee.toFixed(2));
-upiURL.searchParams.set("cu", "INR");
-upiURL.searchParams.set("tn", CONFIG.eventName);
+upiURL.searchParams.set("am", Number(CONFIG.fee).toFixed(2));
+upiURL.searchParams.set("cu", CONFIG.currency);
+
+/* Complete event name in payment note */
+
+upiURL.searchParams.set("tn", UPI_NOTE);
+
+
+/* GENERATE QR CODE */
 
 document.getElementById("upiQR").src =
-"https://api.qrserver.com/v1/create-qr-code/?size=300x300&data="
-+ encodeURIComponent(upiURL.toString());
+    "https://api.qrserver.com/v1/create-qr-code/?size=300x300&data="
+    + encodeURIComponent(upiURL.toString());
 
+
+/* =====================================
+   DYNAMIC FOOTER
+===================================== */
 
 document.getElementById("footerText").innerText =
-"© 2026 "+CONFIG.eventName+" | Designed for ATI Developers";
+    `${CONFIG.footerPrefix} ${CONFIG.year} ${FULL_EVENT_NAME} | ${CONFIG.footerText}`;
 
 
-/* MEMBER COUNT */
+/* =====================================
+   DYNAMIC MEMBER LIST
+===================================== */
 
-const members = document.querySelectorAll("#memberList li").length;
-document.getElementById("totalMembers").innerText = members;
-document.getElementById("totalAmount").innerText = members * CONFIG.fee;
+const memberList = document.getElementById("memberList");
+
+memberList.innerHTML = "";
+
+CONFIG.members.forEach(member => {
+
+    const li = document.createElement("li");
+
+    li.innerText = member;
+
+    memberList.appendChild(li);
+
+});
 
 
-/* COUNTDOWN */
+/* MEMBER COUNT AND TOTAL COLLECTION */
+
+const members = CONFIG.members.length;
+
+document.getElementById("totalMembers").innerText =
+    members;
+
+document.getElementById("totalAmount").innerText =
+    members * CONFIG.fee;
+
+
+/* =====================================
+   DYNAMIC COUNTDOWN
+===================================== */
+
+document.getElementById("countdown").innerText =
+    CONFIG.countdownLoading;
 
 const eventDate = new Date(CONFIG.countdownDate).getTime();
 
-const timer = setInterval(()=>{
+const timer = setInterval(() => {
 
-const now = new Date().getTime();
-const diff = eventDate - now;
+    const now = new Date().getTime();
 
-if(diff<=0){
+    const diff = eventDate - now;
 
-document.getElementById("countdown").innerText="🎉 Event Started!";
-clearInterval(timer);
-return;
+    if (diff <= 0) {
 
-}
+        document.getElementById("countdown").innerText =
+            CONFIG.countdownStarted;
 
-const days=Math.floor(diff/(1000*60*60*24));
-const hours=Math.floor((diff/(1000*60*60))%24);
-const minutes=Math.floor((diff/(1000*60))%60);
-const seconds=Math.floor((diff/1000)%60);
+        clearInterval(timer);
 
-document.getElementById("countdown").innerText=
-`⏳ ${days}d ${hours}h ${minutes}m ${seconds}s left to pay`;
+        return;
 
-},1000);
+    }
+
+    const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+
+    const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+
+    const minutes = Math.floor((diff / (1000 * 60)) % 60);
+
+    const seconds = Math.floor((diff / 1000) % 60);
+
+    document.getElementById("countdown").innerText =
+        `⏳ ${days}d ${hours}h ${minutes}m ${seconds}s ${CONFIG.countdownEnding}`;
+
+}, 1000);
 
 </script>
 
