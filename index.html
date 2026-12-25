@@ -289,9 +289,21 @@ document.getElementById("upiID").innerText = CONFIG.upi;
 document.getElementById("upiText").innerText =
 "Scan the QR code or pay ₹"+CONFIG.fee+" via UPI ID";
 
+
+/* UPI QR CODE — UPDATED */
+
+const upiURL = new URL("upi://pay");
+
+upiURL.searchParams.set("pa", CONFIG.upi);
+upiURL.searchParams.set("pn", CONFIG.upiName);
+upiURL.searchParams.set("am", CONFIG.fee.toFixed(2));
+upiURL.searchParams.set("cu", "INR");
+upiURL.searchParams.set("tn", CONFIG.eventName);
+
 document.getElementById("upiQR").src =
-"https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=upi://pay?pa="
-+CONFIG.upi+"&pn="+encodeURIComponent(CONFIG.upiName)+"&am="+CONFIG.fee;
+"https://api.qrserver.com/v1/create-qr-code/?size=300x300&data="
++ encodeURIComponent(upiURL.toString());
+
 
 document.getElementById("footerText").innerText =
 "© 2026 "+CONFIG.eventName+" | Designed for ATI Developers";
