@@ -406,24 +406,21 @@ document.getElementById("upiText").innerText =
 
 /* CREATE UPI PAYMENT URI */
 
-const upiURL = new URL("upi://pay");
-
-upiURL.searchParams.set("pa", CONFIG.upi);
-upiURL.searchParams.set("pn", CONFIG.upiName);
-upiURL.searchParams.set("am", Number(CONFIG.fee).toFixed(2));
-upiURL.searchParams.set("cu", CONFIG.currency);
-
-/* Complete event name in payment note */
-
-upiURL.searchParams.set("tn", UPI_NOTE);
+const upiURL =
+    "upi://pay" +
+    "?pa=" + encodeURIComponent(CONFIG.upi) +
+    "&pn=" + encodeURIComponent(CONFIG.upiName) +
+    "&am=" + Number(CONFIG.fee).toFixed(2) +
+    "&cu=" + encodeURIComponent(CONFIG.currency) +
+    "&tn=" + encodeURIComponent(UPI_NOTE).replace(/%20/g, "%20");
 
 
 /* GENERATE QR CODE */
 
 document.getElementById("upiQR").src =
     "https://api.qrserver.com/v1/create-qr-code/?size=300x300&data="
-    + encodeURIComponent(upiURL.toString());
-
+    + encodeURIComponent(upiURL);
+   
 
 /* =====================================
    DYNAMIC FOOTER
